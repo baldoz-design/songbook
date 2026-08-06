@@ -90,7 +90,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/eddie-vedder.jpg"
   },
   {
     "id": "society",
@@ -238,7 +239,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/eddie-vedder.jpg"
   },
   {
     "id": "wicked-game",
@@ -390,7 +392,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/chris-isaak.jpg"
   },
   {
     "id": "creep",
@@ -513,7 +516,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/radiohead.jpg"
   },
   {
     "id": "diamonds-on-the-inside",
@@ -658,7 +662,8 @@ const SONGS = [
         ]
       }
     ],
-    "columns": 3
+    "columns": 3,
+    "photo": "photos/ben-harper.jpg"
   },
   {
     "id": "father-and-son",
@@ -830,7 +835,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/cat-stevens.jpg"
   },
   {
     "id": "renegades",
@@ -1005,7 +1011,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/x-ambassadors.jpg"
   },
   {
     "id": "sacrifice",
@@ -1133,7 +1140,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/anouk.jpg"
   },
   {
     "id": "50-special",
@@ -1286,7 +1294,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/lunapop.jpg"
   },
   {
     "id": "il-pescatore",
@@ -1453,7 +1462,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/fabrizio-de-andre.jpg"
   },
   {
     "id": "generale",
@@ -1584,7 +1594,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/francesco-de-gregori.jpg"
   },
   {
     "id": "la-canzone-del-sole",
@@ -1797,7 +1808,8 @@ const SONGS = [
         ]
       }
     ],
-    "columns": 3
+    "columns": 3,
+    "photo": "photos/lucio-battisti.jpg"
   },
   {
     "id": "e-penso-a-te",
@@ -1891,7 +1903,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/lucio-battisti.jpg"
   },
   {
     "id": "se-ti-tagliassero-a-pezzetti",
@@ -2120,7 +2133,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/fabrizio-de-andre.jpg"
   },
   {
     "id": "vivere",
@@ -2262,7 +2276,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/vasco-rossi.jpg"
   },
   {
     "id": "vendo-casa",
@@ -2383,7 +2398,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/lucio-battisti.jpg"
   },
   {
     "id": "hey-joe",
@@ -2561,7 +2577,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/jimi-hendrix.jpg"
   },
   {
     "id": "radioactive",
@@ -2760,7 +2777,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/imagine-dragons.jpg"
   },
   {
     "id": "statte-zitta",
@@ -2914,7 +2932,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/alessandro-mannarino.jpg"
   },
   {
     "id": "knockin-on-heaven-s-door",
@@ -3053,7 +3072,8 @@ const SONGS = [
           }
         ]
       }
-    ]
+    ],
+    "photo": "photos/bob-dylan.jpg"
   }
 ];
 

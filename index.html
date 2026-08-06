@@ -63,10 +63,15 @@
     cursor: pointer;
   }
   .song-card:hover { border-color: var(--ink); }
-  .song-card .flag { flex: none; width: 28px; height: 19px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,0.15); overflow: hidden; display: flex; }
-  .song-card .flag svg { width: 100%; height: 100%; display: block; }
+  .song-card .avatar {
+    flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center;
+    background: var(--line); color: var(--muted); font-weight: 800; font-size: 1.1rem;
+  }
+  .song-card .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .song-card .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .song-card .title { font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
+  .song-card .sub .lang { color: var(--faint); }
   .song-card .sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
   .song-card .chevron { flex: none; color: var(--faint); font-size: 1.1rem; }
   .empty-state { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 0.95rem; }
@@ -85,14 +90,15 @@
   .chord-row .lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--faint); text-transform: uppercase; }
   .chord-row .val { font-size: 0.95rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
 
-  .mode-switch { display: flex; gap: 6px; margin-top: 0.9em; }
-  .mode-switch button {
+  .mode-switch, .sort-switch { display: flex; gap: 6px; margin-top: 0.9em; }
+  .mode-switch button, .sort-switch button {
     flex: 1; background: none; border: 1px solid var(--line); border-radius: 8px;
     padding: 8px 6px; font: inherit; font-size: 0.72rem; font-weight: 700; color: var(--muted);
     cursor: pointer; letter-spacing: 0.02em; text-transform: uppercase; text-align: center;
   }
-  .mode-switch button:hover:not(.active) { border-color: var(--ink); color: var(--ink); }
-  .mode-switch button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .mode-switch button:hover:not(.active), .sort-switch button:hover:not(.active) { border-color: var(--ink); color: var(--ink); }
+  .mode-switch button.active, .sort-switch button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .sort-switch { margin-top: 0; margin-bottom: 16px; }
 
   .lyrics { margin-top: 1.4em; display: flex; flex-direction: column; gap: 1.3em; }
   .lyrics section .lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; color: var(--faint); text-transform: uppercase; margin-bottom: 0.4em; }
@@ -185,7 +191,15 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   function flagSVG(song) { return song.flag === 'it' ? IT_FLAG : UK_FLAG; }
+  function langLabel(song) { return song.flag === 'it' ? 'ita' : 'eng'; }
   function subtitleOf(song) { return [song.artist, song.year].filter(Boolean).join(' · '); }
+  function avatarHTML(song) {
+    if (song.photo) {
+      return '<span class="avatar"><img src="' + esc(song.photo) + '" alt="" loading="lazy"></span>';
+    }
+    var initial = (song.artist || '?').trim().charAt(0).toUpperCase();
+    return '<span class="avatar">' + esc(initial) + '</span>';
+  }
 
   // Lines may carry inline ChordPro tags, e.g. "Le [A]bionde [E]trecce…".
   function stripChords(s) {
@@ -204,6 +218,22 @@
   var topbar = document.getElementById('topbar');
   var view = document.getElementById('view');
   var viewMode = 'recap'; // 'text' | 'recap' | 'inline' — persists across song navigation
+  var sortMode = 'title'; // 'title' | 'artist' | 'language' — persists across index re-renders
+
+  function sortSongs(list, mode) {
+    var sorted = list.slice();
+    if (mode === 'artist') {
+      sorted.sort(function (a, b) { return a.artist.localeCompare(b.artist, 'it', { sensitivity: 'base' }) || a.title.localeCompare(b.title, 'it', { sensitivity: 'base' }); });
+    } else if (mode === 'language') {
+      sorted.sort(function (a, b) {
+        if (a.flag !== b.flag) return a.flag === 'it' ? -1 : 1;
+        return a.title.localeCompare(b.title, 'it', { sensitivity: 'base' });
+      });
+    } else {
+      sorted.sort(function (a, b) { return a.title.localeCompare(b.title, 'it', { sensitivity: 'base' }); });
+    }
+    return sorted;
+  }
 
   var PRINTER_ICON = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
     '<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M6 14h12v7H6v-7Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -283,21 +313,29 @@
       if (!f) return true;
       return (s.title + ' ' + s.artist).toLowerCase().indexOf(f) !== -1;
     });
+    list = sortSongs(list, sortMode);
 
     var cardsHTML = list.map(function (s) {
       return '<a class="song-card" href="#/song/' + encodeURIComponent(s.id) + '">' +
-        '<span class="flag">' + flagSVG(s) + '</span>' +
+        avatarHTML(s) +
         '<span class="meta">' +
           '<span class="title">' + esc(s.title) + '</span>' +
-          '<span class="sub">' + esc(subtitleOf(s)) + '</span>' +
+          '<span class="sub">' + esc(subtitleOf(s)) + ' <span class="lang">· ' + langLabel(s) + '</span></span>' +
         '</span>' +
         '<span class="chevron">&rsaquo;</span>' +
       '</a>';
     }).join('');
 
+    var sortButtons = '<div class="sort-switch">' +
+      '<button data-sort="title" class="' + (sortMode === 'title' ? 'active' : '') + '">Titolo</button>' +
+      '<button data-sort="artist" class="' + (sortMode === 'artist' ? 'active' : '') + '">Artista</button>' +
+      '<button data-sort="language" class="' + (sortMode === 'language' ? 'active' : '') + '">Lingua</button>' +
+      '</div>';
+
     view.innerHTML =
       '<div class="index-wrap">' +
         '<input type="search" class="search" id="search-input" placeholder="Cerca per titolo o artista…" value="' + esc(filter || '') + '">' +
+        sortButtons +
         (list.length
           ? '<div class="song-list">' + cardsHTML + '</div>'
           : '<div class="empty-state">Nessuna canzone trovata.</div>') +
@@ -308,6 +346,13 @@
     input.setSelectionRange(input.value.length, input.value.length);
     input.addEventListener('input', function () {
       renderIndex(input.value);
+    });
+
+    document.querySelectorAll('.sort-switch button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        sortMode = btn.dataset.sort;
+        renderIndex(input.value);
+      });
     });
   }
 

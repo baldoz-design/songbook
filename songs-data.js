@@ -2269,8 +2269,8 @@ const SONGS = [
     "title": "Vendo Casa",
     "artist": "Lucio Battisti",
     "year": null,
-    "capo": "0",
-    "transpose": "+0",
+    "capo": "2",
+    "transpose": "+2",
     "flag": "it",
     "chordMap": [
       {

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Baldoz Song Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111;
+    --muted: #666;
+    --faint: #999;
+    --line: #e2e0db;
+    --bg: #f3f1ec;
+    --card: #fff;
+    --accent: #111;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Open Sans', system-ui, sans-serif;
+  }
+  a { color: inherit; }
+  .app { max-width: 760px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+  header.topbar {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--ink); color: #fff;
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  header.topbar .brand {
+    font-family: 'Open Sans', system-ui, sans-serif;
+    font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase;
+    font-size: 1.05rem;
+  }
+  header.topbar .back-btn {
+    background: none; border: none; color: #fff; font: inherit; font-weight: 700;
+    cursor: pointer; padding: 6px 4px; display: flex; align-items: center; gap: 6px;
+    font-size: 0.95rem;
+  }
+  header.topbar .back-btn:hover { opacity: 0.8; }
+  header.topbar .spacer { flex: 1; }
+  header.topbar .count { font-size: 0.8rem; color: #bbb; }
+
+  /* ---------- Index ---------- */
+  .index-wrap { padding: 18px 16px 40px; flex: 1; }
+  .search {
+    width: 100%; padding: 12px 14px; font-size: 1rem; font-family: inherit;
+    border: 1.5px solid var(--line); border-radius: 10px; background: var(--card);
+    margin-bottom: 16px; outline: none;
+  }
+  .search:focus { border-color: var(--ink); }
+  .song-list { display: flex; flex-direction: column; gap: 8px; }
+  .song-card {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; text-decoration: none; color: var(--ink);
+    cursor: pointer;
+  }
+  .song-card:hover { border-color: var(--ink); }
+  .song-card .flag { flex: none; width: 28px; height: 19px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,0.15); overflow: hidden; display: flex; }
+  .song-card .flag svg { width: 100%; height: 100%; display: block; }
+  .song-card .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .song-card .title { font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
+  .song-card .sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+  .song-card .chevron { flex: none; color: var(--faint); font-size: 1.1rem; }
+  .empty-state { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 0.95rem; }
+
+  /* ---------- Detail ---------- */
+  .detail-wrap { padding: 20px 18px 56px; flex: 1; }
+  .detail-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1em; border-bottom: 2.5px solid var(--ink); padding-bottom: 0.6em; margin-bottom: 0.2em; }
+  .detail-header h1 { margin: 0; font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 800; letter-spacing: -0.01em; line-height: 1.05; text-transform: uppercase; }
+  .detail-header .subtitle { margin-top: 0.3em; font-size: 0.95rem; font-weight: 500; color: var(--muted); }
+  .badges { display: flex; gap: 1.1em; flex: none; text-align: right; }
+  .badges .badge-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; color: var(--faint); text-transform: uppercase; }
+  .badges .badge-value { font-size: 1.2rem; font-weight: 800; line-height: 1.1; }
+
+  .chord-map { margin-top: 0.9em; padding: 0.7em 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0.6em 1.8em; }
+  .chord-row { display: flex; gap: 0.55em; align-items: baseline; }
+  .chord-row .lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--faint); text-transform: uppercase; }
+  .chord-row .val { font-size: 0.95rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+
+  .mode-switch { display: flex; gap: 6px; margin-top: 0.9em; }
+  .mode-switch button {
+    flex: 1; background: none; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 6px; font: inherit; font-size: 0.72rem; font-weight: 700; color: var(--muted);
+    cursor: pointer; letter-spacing: 0.02em; text-transform: uppercase; text-align: center;
+  }
+  .mode-switch button:hover:not(.active) { border-color: var(--ink); color: var(--ink); }
+  .mode-switch button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  .lyrics { margin-top: 1.4em; display: flex; flex-direction: column; gap: 1.3em; }
+  .lyrics section .lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; color: var(--faint); text-transform: uppercase; margin-bottom: 0.4em; }
+  .lyrics section .lines { font-size: 1.15rem; font-weight: 500; line-height: 1.55; }
+  .lyrics section .lines .italic-line { font-size: 0.72em; font-style: italic; color: #9a9a9a; }
+  .lyrics .chord {
+    display: inline-block; color: #b5432e; font-weight: 800; font-size: 0.72em;
+    vertical-align: 0.6em; letter-spacing: 0.01em; margin-right: 0.06em;
+  }
+
+  @media (min-width: 640px) {
+    .lyrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3em; }
+    .lyrics section { break-inside: avoid; margin-bottom: 0.5em; }
+  }
+
+  footer.hint { text-align: center; color: var(--faint); font-size: 0.78rem; padding: 10px 16px 26px; }
+
+  /* ---------- Print booklet view (#/print) ---------- */
+  header.topbar .print-btn {
+    background: none; border: none; color: #fff; cursor: pointer;
+    display: flex; align-items: center; padding: 4px;
+  }
+  header.topbar .print-btn:hover { opacity: 0.8; }
+  header.topbar .print-btn svg { width: 20px; height: 20px; display: block; }
+
+  .app.print-active { max-width: none; margin: 0; }
+
+  @page { size: A4 landscape; margin: 0; }
+  @media print {
+    html, body { background: #fff !important; }
+    header.topbar, .print-controls { display: none !important; }
+    .js-stage { background: #fff !important; padding: 0 !important; display: block !important; min-height: 0 !important; gap: 0 !important; }
+    .js-page { box-shadow: none !important; margin: 0 !important; break-after: page; }
+    .js-page:last-of-type { break-after: auto; }
+  }
+  .print-controls {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 1.6em;
+    background: #1c1c1c; color: #f2f2f2;
+    padding: 10px 20px; font-family: 'Open Sans', system-ui, sans-serif; font-size: 13px;
+  }
+  .print-controls .group { display: flex; align-items: center; gap: 0.5em; }
+  .print-controls label { display: flex; align-items: center; gap: 0.4em; white-space: nowrap; }
+  .print-controls input[type="range"] { width: 110px; }
+  .print-controls .value { color: #aaa; min-width: 2.4em; display: inline-block; }
+  .print-controls button {
+    margin-left: auto; background: #e7e5e1; color: #111; border: none; border-radius: 4px;
+    padding: 8px 16px; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .print-controls button:hover { background: #fff; }
+  .js-stage.hide-chords .print-chord-map { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar" id="topbar"></header>
+  <div id="view"></div>
+</div>
+
+<script src="songs-data.js"></script>
+<script>
+(function () {
+  var UK_FLAG = '<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#012169"></rect><path d="M0,0 L60,40 M60,0 L0,40" stroke="white" stroke-width="8"></path><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"></path><rect x="24" y="0" width="12" height="40" fill="white"></rect><rect x="0" y="14" width="60" height="12" fill="white"></rect><rect x="26" y="0" width="8" height="40" fill="#C8102E"></rect><rect x="0" y="16" width="60" height="8" fill="#C8102E"></rect></svg>';
+  var IT_FLAG = '<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="30" height="60" fill="#009246"></rect><rect x="30" y="0" width="30" height="60" fill="#ffffff"></rect><rect x="60" y="0" width="30" height="60" fill="#CE2B37"></rect></svg>';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function flagSVG(song) { return song.flag === 'it' ? IT_FLAG : UK_FLAG; }
+  function subtitleOf(song) { return [song.artist, song.year].filter(Boolean).join(' · '); }
+
+  // Lines may carry inline ChordPro tags, e.g. "Le [A]bionde [E]trecce…".
+  function stripChords(s) {
+    return String(s == null ? '' : s).replace(/\[[^\]]*\]\s*/g, '');
+  }
+  function renderChordProLine(s) {
+    var parts = String(s == null ? '' : s).split(/(\[[^\]]*\])/);
+    return parts.map(function (p) {
+      if (p.charAt(0) === '[' && p.charAt(p.length - 1) === ']') {
+        return '<span class="chord">' + esc(p.slice(1, -1)) + '</span>';
+      }
+      return esc(p);
+    }).join('');
+  }
+
+  var topbar = document.getElementById('topbar');
+  var view = document.getElementById('view');
+  var viewMode = 'recap'; // 'text' | 'recap' | 'inline' — persists across song navigation
+
+  var PRINTER_ICON = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M6 14h12v7H6v-7Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+
+  function renderTopbar(mode, song) {
+    if (mode === 'index') {
+      topbar.innerHTML =
+        '<span class="brand">Baldoz Song Book</span>' +
+        '<span class="spacer"></span>' +
+        '<span class="count">' + SONGS.length + ' canzoni</span>' +
+        '<button class="print-btn" id="print-btn" title="Stampa il canzoniere completo">' + PRINTER_ICON + '</button>';
+      document.getElementById('print-btn').addEventListener('click', function () {
+        location.hash = '#/print';
+      });
+    } else if (mode === 'print') {
+      topbar.innerHTML =
+        '<button class="back-btn" id="back-btn">&larr; Indice</button>' +
+        '<span class="spacer"></span>' +
+        '<span class="count">Stampa completa</span>';
+      document.getElementById('back-btn').addEventListener('click', function () {
+        location.hash = '#/';
+      });
+    } else {
+      topbar.innerHTML =
+        '<button class="back-btn" id="back-btn">&larr; Indice</button>' +
+        '<span class="spacer"></span>' +
+        '<span class="count">' + esc(song.title) + '</span>';
+      document.getElementById('back-btn').addEventListener('click', function () {
+        location.hash = '#/';
+      });
+    }
+  }
+
+  function renderIndex(filter) {
+    renderTopbar('index');
+    var f = (filter || '').trim().toLowerCase();
+    var list = SONGS.filter(function (s) {
+      if (!f) return true;
+      return (s.title + ' ' + s.artist).toLowerCase().indexOf(f) !== -1;
+    });
+
+    var cardsHTML = list.map(function (s) {
+      return '<a class="song-card" href="#/song/' + encodeURIComponent(s.id) + '">' +
+        '<span class="flag">' + flagSVG(s) + '</span>' +
+        '<span class="meta">' +
+          '<span class="title">' + esc(s.title) + '</span>' +
+          '<span class="sub">' + esc(subtitleOf(s)) + '</span>' +
+        '</span>' +
+        '<span class="chevron">&rsaquo;</span>' +
+      '</a>';
+    }).join('');
+
+    view.innerHTML =
+      '<div class="index-wrap">' +
+        '<input type="search" class="search" id="search-input" placeholder="Cerca per titolo o artista…" value="' + esc(filter || '') + '">' +
+        (list.length
+          ? '<div class="song-list">' + cardsHTML + '</div>'
+          : '<div class="empty-state">Nessuna canzone trovata.</div>') +
+      '</div>';
+
+    var input = document.getElementById('search-input');
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+    input.addEventListener('input', function () {
+      renderIndex(input.value);
+    });
+  }
+
+  function hasInlineChords(song) {
+    return song.lyrics.some(function (sec) {
+      return sec.lines.some(function (l) { return l.text.indexOf('[') !== -1; });
+    });
+  }
+
+  function buildChordMapHTML(song) {
+    if (!song.chordMap || !song.chordMap.length) return '';
+    return '<div class="chord-map" id="chord-map">' +
+      song.chordMap.map(function (cm) {
+        return '<div class="chord-row"><span class="lbl">' + esc(cm.label) + '</span><span class="val">' + esc(cm.chords) + '</span></div>';
+      }).join('') +
+    '</div>';
+  }
+
+  function buildLyricsHTML(song, mode) {
+    return song.lyrics.map(function (sec) {
+      var lines = sec.lines.map(function (l) {
+        var html = mode === 'inline' ? renderChordProLine(l.text) : esc(stripChords(l.text));
+        return '<div' + (l.italic ? ' class="italic-line"' : '') + '>' + html + '</div>';
+      }).join('');
+      return '<section><div class="lbl">' + esc(sec.section) + '</div><div class="lines">' + lines + '</div></section>';
+    }).join('');
+  }
+
+  function applyMode(song) {
+    document.querySelectorAll('.mode-switch button').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.mode === viewMode);
+    });
+    var chordMapEl = document.getElementById('chord-map');
+    if (chordMapEl) chordMapEl.style.display = viewMode === 'recap' ? '' : 'none';
+    document.getElementById('lyrics-area').innerHTML = buildLyricsHTML(song, viewMode);
+  }
+
+  function renderSong(id) {
+    var song = SONGS.find(function (s) { return s.id === id; });
+    if (!song) {
+      view.innerHTML = '<div class="index-wrap"><div class="empty-state">Canzone non trovata. <a href="#/">Torna all’indice</a></div></div>';
+      renderTopbar('index');
+      return;
+    }
+    renderTopbar('song', song);
+
+    var inlineAvailable = hasInlineChords(song);
+    if (viewMode === 'inline' && !inlineAvailable) viewMode = 'recap';
+
+    var modeButtons = '<button data-mode="text">Solo testo</button>' +
+      '<button data-mode="recap">Riepilogo accordi</button>' +
+      (inlineAvailable ? '<button data-mode="inline">Accordi nel testo</button>' : '');
+
+    view.innerHTML =
+      '<div class="detail-wrap">' +
+        '<div class="detail-header">' +
+          '<div>' +
+            '<h1>' + esc(song.title) + '</h1>' +
+            '<div class="subtitle">' + esc(subtitleOf(song)) + '</div>' +
+          '</div>' +
+          '<div class="badges">' +
+            '<div><div class="badge-label">Capo</div><div class="badge-value">' + esc(song.capo) + '</div></div>' +
+            '<div><div class="badge-label">Trasp.</div><div class="badge-value">' + esc(song.transpose) + '</div></div>' +
+          '</div>' +
+        '</div>' +
+        buildChordMapHTML(song) +
+        '<div class="mode-switch">' + modeButtons + '</div>' +
+        '<div class="lyrics" id="lyrics-area"></div>' +
+      '</div>' +
+      '<footer class="hint">Scorri per il testo completo · <a href="#/">torna all’indice</a></footer>';
+
+    document.querySelectorAll('.mode-switch button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        viewMode = btn.dataset.mode;
+        applyMode(song);
+      });
+    });
+    applyMode(song);
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Print booklet (#/print) — same A4 template as the physical songbook ----------
+  function printPageHTML(song) {
+    var flag = flagSVG(song);
+    var subtitle = subtitleOf(song);
+    var cols = song.columns || 2;
+    var gap = cols === 3 ? '2.4em' : '3.2em';
+    var chordMap = '';
+    if (song.chordMap && song.chordMap.length) {
+      var rows = song.chordMap.map(function (cm) {
+        return '<div style="display:flex; gap:0.6em; align-items:baseline;">' +
+          '<div style="font-size:0.72em; font-weight:700; letter-spacing:0.08em; color:#888; text-transform:uppercase;">' + esc(cm.label) + '</div>' +
+          '<div style="font-size:1.0em; font-weight:600; letter-spacing:0.02em; white-space:nowrap;">' + esc(cm.chords) + '</div>' +
+          '</div>';
+      }).join('');
+      chordMap = '<div class="print-chord-map" style="margin-top:0.7em; padding:0.55em 0; border-bottom:1px solid #dcdcdc; display:flex; flex-wrap:wrap; gap:0.5em 2.2em;">' + rows + '</div>';
+    }
+    var sections = song.lyrics.map(function (sec) {
+      var lines = sec.lines.map(function (l) {
+        var style = l.italic ? 'font-size:0.72em; font-style:italic; color:#9a9a9a;' : '';
+        return '<div' + (style ? ' style="' + style + '"' : '') + '>' + esc(stripChords(l.text)) + '</div>';
+      }).join('');
+      return '<section style="break-inside:avoid; margin-bottom:0.95em;">' +
+        '<div style="font-size:0.72em; font-weight:700; letter-spacing:0.16em; color:#aaa; text-transform:uppercase; margin-bottom:0.35em;">' + esc(sec.section) + '</div>' +
+        '<div style="font-size:1.4em; font-weight:500; line-height:1.5;">' + lines + '</div>' +
+        '</section>';
+    }).join('');
+    var lyricsBlock = '<div style="margin-top:1.0em; column-count:' + cols + '; column-gap:' + gap + ';">' + sections + '</div>';
+    return '' +
+      '<div class="js-page" data-page="" style="position:relative; width:297mm; height:210mm; background:#fff; box-shadow:0 6px 30px rgba(0,0,0,0.16); box-sizing:border-box; padding:calc(var(--pm,14) * 1mm); overflow:hidden; flex:none;">' +
+        '<div style="position:absolute; top:calc(var(--pm,14) * 0.8mm); right:calc(var(--pm,14) * 0.8mm); z-index:2;">' + flag + '</div>' +
+        '<div data-fit="" style="height:100%; overflow:hidden;">' +
+          '<div style="font-size:calc(18px * var(--fit, 1)); line-height:1.5; color:#111; font-family:\'Open Sans\', system-ui, sans-serif;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-end; gap:1.2em; border-bottom:2.5px solid #111; padding-bottom:0.4em;">' +
+              '<div style="min-width:0;">' +
+                '<h1 style="margin:0; font-size:2.7em; font-weight:800; letter-spacing:-0.015em; line-height:1.0; text-transform:uppercase;">' + esc(song.title) + '</h1>' +
+                '<div style="margin-top:0.25em; font-size:1.0em; font-weight:500; color:#555;">' + esc(subtitle) + '</div>' +
+              '</div>' +
+              '<div style="display:flex; gap:1.5em; flex:none; text-align:right;">' +
+                '<div><div style="font-size:0.6em; font-weight:700; letter-spacing:0.14em; color:#999; text-transform:uppercase;">Capo</div><div style="font-size:1.45em; font-weight:800; line-height:1.1;">' + esc(song.capo) + '</div></div>' +
+                '<div><div style="font-size:0.6em; font-weight:700; letter-spacing:0.14em; color:#999; text-transform:uppercase;">Trasp.</div><div style="font-size:1.45em; font-weight:800; line-height:1.1;">' + esc(song.transpose) + '</div></div>' +
+              '</div>' +
+            '</div>' +
+            chordMap +
+            lyricsBlock +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderPrintView() {
+    renderTopbar('print');
+    document.querySelector('.app').classList.add('print-active');
+
+    view.innerHTML =
+      '<div class="print-controls">' +
+        '<div class="group"><label><input type="checkbox" id="pv-toggle-chords" checked> Mostra accordi</label></div>' +
+        '<div class="group">' +
+          '<label for="pv-margin">Margine pagina</label>' +
+          '<input type="range" id="pv-margin" min="8" max="24" step="1" value="14">' +
+          '<span class="value" id="pv-margin-value">14mm</span>' +
+        '</div>' +
+        '<div class="group">' +
+          '<label for="pv-scale">Scala massima testo</label>' +
+          '<input type="range" id="pv-scale" min="0.8" max="2.4" step="0.05" value="1.4">' +
+          '<span class="value" id="pv-scale-value">1.40x</span>' +
+        '</div>' +
+        '<button id="pv-print-btn">Stampa / Esporta PDF</button>' +
+      '</div>' +
+      '<div class="js-stage" id="print-stage" style="background:#e7e5e1; box-sizing:border-box; padding:32px; display:flex; flex-direction:column; align-items:center; gap:28px; font-family:\'Open Sans\', system-ui, sans-serif;"></div>';
+
+    var stage = document.getElementById('print-stage');
+    stage.innerHTML = SONGS.map(printPageHTML).join('');
+
+    var state = { pageMargin: 14, maxFontScale: 1.4 };
+
+    function applyMargin() {
+      stage.querySelectorAll('[data-page]').forEach(function (p) {
+        p.style.setProperty('--pm', state.pageMargin);
+      });
+    }
+    function fitBox(box) {
+      var lo = 0.35, hi = Math.max(state.maxFontScale, 0.36);
+      for (var i = 0; i < 26; i++) {
+        var mid = (lo + hi) / 2;
+        box.style.setProperty('--fit', mid);
+        void box.offsetHeight; // force reflow
+        if (box.scrollHeight <= box.clientHeight + 0.5) lo = mid; else hi = mid;
+      }
+      box.style.setProperty('--fit', lo);
+    }
+    function fitAll() {
+      stage.querySelectorAll('[data-fit]').forEach(fitBox);
+    }
+    function run() {
+      fitAll();
+      requestAnimationFrame(fitAll);
+    }
+
+    applyMargin();
+    run();
+    [0, 120, 350, 800].forEach(function (t) { setTimeout(run, t); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(fitAll).observe(stage);
+    }
+    window.addEventListener('resize', fitAll);
+
+    document.getElementById('pv-toggle-chords').addEventListener('change', function (e) {
+      stage.classList.toggle('hide-chords', !e.target.checked);
+      requestAnimationFrame(fitAll);
+    });
+    document.getElementById('pv-margin').addEventListener('input', function (e) {
+      state.pageMargin = Number(e.target.value);
+      document.getElementById('pv-margin-value').textContent = state.pageMargin + 'mm';
+      applyMargin();
+      requestAnimationFrame(fitAll);
+    });
+    document.getElementById('pv-scale').addEventListener('input', function (e) {
+      state.maxFontScale = Number(e.target.value);
+      document.getElementById('pv-scale-value').textContent = state.maxFontScale.toFixed(2) + 'x';
+      requestAnimationFrame(fitAll);
+    });
+    document.getElementById('pv-print-btn').addEventListener('click', function () {
+      window.print();
+    });
+
+    window.scrollTo(0, 0);
+  }
+
+  function route() {
+    var hash = location.hash || '#/';
+    document.querySelector('.app').classList.toggle('print-active', hash === '#/print');
+    var m = hash.match(/^#\/song\/(.+)$/);
+    if (hash === '#/print') {
+      renderPrintView();
+    } else if (m) {
+      renderSong(decodeURIComponent(m[1]));
+    } else {
+      renderIndex('');
+    }
+  }
+
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

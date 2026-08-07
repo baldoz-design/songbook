@@ -25,7 +25,7 @@
     font-family: 'Open Sans', system-ui, sans-serif;
   }
   a { color: inherit; }
-  .app { max-width: 760px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+  .app { max-width: 990px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
 
   header.topbar {
     position: sticky; top: 0; z-index: 5;
@@ -104,13 +104,19 @@
   .lyrics section .lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; color: var(--faint); text-transform: uppercase; margin-bottom: 0.4em; }
   .lyrics section .lines { font-size: 1.15rem; font-weight: 500; line-height: 1.55; }
   .lyrics section .lines .italic-line { font-size: 0.72em; font-style: italic; color: #9a9a9a; }
-  .lyrics .chord {
-    display: inline-block; color: #b5432e; font-weight: 800; font-size: 0.72em;
-    vertical-align: 0.6em; letter-spacing: 0.01em; margin-right: 0.06em;
+  .lyrics section .lines .chordpro-row {
+    display: flex; flex-wrap: wrap; align-items: flex-end;
+    column-gap: 0.5em; row-gap: 0.2em; margin-bottom: 0.35em;
   }
+  .lyrics section .lines .cw { display: inline-flex; flex-direction: column; align-items: flex-start; }
+  .lyrics section .lines .cw-chord {
+    display: block; color: #b5432e; font-weight: 800; font-size: 0.72em;
+    letter-spacing: 0.01em; line-height: 1.3; min-height: 1.3em;
+  }
+  .lyrics section .lines .cw-word { line-height: 1.4; }
 
   @media (min-width: 640px) {
-    .lyrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3em; }
+    .lyrics { display: block; column-count: 2; column-gap: 3em; }
     .lyrics section { break-inside: avoid; margin-bottom: 0.5em; }
   }
 
@@ -148,6 +154,43 @@
     padding: 9px 20px; font: inherit; font-weight: 700; cursor: pointer;
   }
   .qr-card .qr-close:hover { opacity: 0.85; }
+
+  /* ---------- Auto-scroll (teleprompter) ---------- */
+  .scroll-fab {
+    position: fixed; right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 15;
+    width: 56px; height: 56px; border-radius: 50%; padding: 0;
+    background: var(--ink); color: #fff; border: none;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3); cursor: pointer;
+  }
+  .scroll-fab svg { width: 24px; height: 24px; display: block; }
+  .scroll-fab:hover { opacity: 0.92; }
+  .scroll-fab:active { transform: scale(0.94); }
+
+  .teleprompter-overlay {
+    position: fixed; inset: 0; z-index: 25; background: var(--bg);
+    display: flex; flex-direction: column;
+  }
+  .teleprompter-topbar {
+    flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: max(14px, env(safe-area-inset-top)) 20px 12px;
+  }
+  .teleprompter-topbar .tp-title { font-weight: 800; font-size: 0.95rem; letter-spacing: 0.01em; }
+  .teleprompter-topbar .tp-title .tp-artist { display: block; font-weight: 500; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .teleprompter-close {
+    background: none; border: none; color: var(--ink); cursor: pointer;
+    padding: 6px; margin: -6px; display: flex; align-items: center; justify-content: center;
+  }
+  .teleprompter-close svg { width: 22px; height: 22px; display: block; }
+  .teleprompter-close:hover { opacity: 0.7; }
+  .teleprompter-scroll {
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 42vh 22px 50vh;
+  }
+  .teleprompter-scroll .lyrics {
+    display: block; column-count: 1; max-width: 640px; margin: 1.2em auto 0;
+  }
+  .teleprompter-scroll .lyrics section { break-inside: auto; }
 
   @page { size: A4 landscape; margin: 0; }
   @media print {
@@ -205,19 +248,37 @@
   function stripChords(s) {
     return String(s == null ? '' : s).replace(/\[[^\]]*\]\s*/g, '');
   }
-  function renderChordProLine(s) {
-    var parts = String(s == null ? '' : s).split(/(\[[^\]]*\])/);
-    return parts.map(function (p) {
-      if (p.charAt(0) === '[' && p.charAt(p.length - 1) === ']') {
-        return '<span class="chord">' + esc(p.slice(1, -1)) + '</span>';
+  // Renders chords on their own row above each word, rather than inline mid-text.
+  // Chord tags are written as their own token separated by a space from the word
+  // they apply to (e.g. "[C] Hey [G] [D] Joe") — not glued to it — so a run of
+  // chord-only tokens must be collected and anchored to the next real word.
+  function renderChordAboveLine(s) {
+    var text = String(s == null ? '' : s);
+    var tokens = text.split(/\s+/).filter(function (t) { return t !== ''; });
+    if (!tokens.length) return '&nbsp;';
+    var units = [];
+    var pending = [];
+    tokens.forEach(function (tok) {
+      var chordOnly = tok.match(/^\[([^\]]*)\]$/);
+      if (chordOnly) {
+        pending.push(chordOnly[1]);
+        return;
       }
-      return esc(p);
+      var m = tok.match(/^\[([^\]]*)\](.*)$/);
+      var chords = pending.concat(m ? [m[1]] : []);
+      pending = [];
+      units.push({ chords: chords, word: m ? m[2] : tok });
+    });
+    if (pending.length) units.push({ chords: pending, word: '' });
+    return units.map(function (u) {
+      var chordHTML = u.chords.map(esc).join(' ');
+      return '<span class="cw"><span class="cw-chord">' + chordHTML + '</span><span class="cw-word">' + esc(u.word) + '</span></span>';
     }).join('');
   }
 
   var topbar = document.getElementById('topbar');
   var view = document.getElementById('view');
-  var viewMode = 'recap'; // 'text' | 'recap' | 'inline' — persists across song navigation
+  var viewMode = 'text'; // 'text' | 'recap' | 'inline' — persists across song navigation
   var sortMode = 'title'; // 'title' | 'artist' | 'language' — persists across index re-renders
 
   function sortSongs(list, mode) {
@@ -252,6 +313,17 @@
     '<rect x="18" y="18" width="3" height="3" fill="currentColor"/>' +
     '</svg>';
 
+  var PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M7 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/>' +
+    '</svg>';
+  var PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/>' +
+    '<rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/>' +
+    '</svg>';
+  var CLOSE_ICON = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '</svg>';
+
   var SITE_URL = 'https://baldoz-design.github.io/songbook/';
   var QR_CODE_SVG = '<svg viewBox="0 0 31 31" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="31" height="31" fill="#fff"/><path d="M1,1h7v1h-7zM9,1h1v1h-1zM12,1h1v1h-1zM14,1h4v1h-4zM19,1h1v1h-1zM23,1h7v1h-7zM1,2h1v1h-1zM7,2h1v1h-1zM10,2h4v1h-4zM15,2h1v1h-1zM17,2h2v1h-2zM20,2h2v1h-2zM23,2h1v1h-1zM29,2h1v1h-1zM1,3h1v1h-1zM3,3h3v1h-3zM7,3h1v1h-1zM11,3h2v1h-2zM18,3h4v1h-4zM23,3h1v1h-1zM25,3h3v1h-3zM29,3h1v1h-1zM1,4h1v1h-1zM3,4h3v1h-3zM7,4h1v1h-1zM9,4h1v1h-1zM12,4h1v1h-1zM14,4h4v1h-4zM19,4h2v1h-2zM23,4h1v1h-1zM25,4h3v1h-3zM29,4h1v1h-1zM1,5h1v1h-1zM3,5h3v1h-3zM7,5h1v1h-1zM9,5h1v1h-1zM11,5h3v1h-3zM15,5h5v1h-5zM21,5h1v1h-1zM23,5h1v1h-1zM25,5h3v1h-3zM29,5h1v1h-1zM1,6h1v1h-1zM7,6h1v1h-1zM9,6h1v1h-1zM13,6h1v1h-1zM19,6h3v1h-3zM23,6h1v1h-1zM29,6h1v1h-1zM1,7h7v1h-7zM9,7h1v1h-1zM11,7h1v1h-1zM13,7h1v1h-1zM15,7h1v1h-1zM17,7h1v1h-1zM19,7h1v1h-1zM21,7h1v1h-1zM23,7h7v1h-7zM9,8h1v1h-1zM11,8h1v1h-1zM15,8h1v1h-1zM18,8h4v1h-4zM1,9h1v1h-1zM5,9h1v1h-1zM7,9h4v1h-4zM12,9h2v1h-2zM16,9h1v1h-1zM18,9h1v1h-1zM21,9h6v1h-6zM29,9h1v1h-1zM3,10h4v1h-4zM11,10h3v1h-3zM15,10h3v1h-3zM23,10h7v1h-7zM1,11h1v1h-1zM3,11h1v1h-1zM6,11h2v1h-2zM10,11h1v1h-1zM12,11h5v1h-5zM18,11h2v1h-2zM21,11h1v1h-1zM24,11h1v1h-1zM29,11h1v1h-1zM4,12h1v1h-1zM9,12h2v1h-2zM15,12h1v1h-1zM18,12h1v1h-1zM20,12h2v1h-2zM26,12h1v1h-1zM28,12h2v1h-2zM1,13h1v1h-1zM4,13h1v1h-1zM7,13h2v1h-2zM11,13h3v1h-3zM16,13h1v1h-1zM18,13h1v1h-1zM20,13h3v1h-3zM28,13h1v1h-1zM8,14h1v1h-1zM10,14h2v1h-2zM15,14h5v1h-5zM22,14h8v1h-8zM5,15h4v1h-4zM11,15h2v1h-2zM14,15h1v1h-1zM16,15h1v1h-1zM18,15h1v1h-1zM21,15h2v1h-2zM24,15h1v1h-1zM26,15h2v1h-2zM29,15h1v1h-1zM1,16h2v1h-2zM4,16h1v1h-1zM8,16h6v1h-6zM15,16h1v1h-1zM17,16h2v1h-2zM22,16h1v1h-1zM25,16h1v1h-1zM28,16h2v1h-2zM5,17h7v1h-7zM15,17h1v1h-1zM17,17h2v1h-2zM21,17h1v1h-1zM28,17h1v1h-1zM1,18h2v1h-2zM4,18h1v1h-1zM8,18h3v1h-3zM15,18h3v1h-3zM23,18h4v1h-4zM28,18h2v1h-2zM3,19h1v1h-1zM7,19h2v1h-2zM11,19h1v1h-1zM14,19h3v1h-3zM18,19h2v1h-2zM21,19h1v1h-1zM27,19h1v1h-1zM29,19h1v1h-1zM4,20h2v1h-2zM9,20h1v1h-1zM12,20h2v1h-2zM15,20h1v1h-1zM18,20h3v1h-3zM23,20h2v1h-2zM28,20h2v1h-2zM1,21h2v1h-2zM5,21h1v1h-1zM7,21h2v1h-2zM10,21h1v1h-1zM12,21h5v1h-5zM18,21h1v1h-1zM20,21h7v1h-7zM29,21h1v1h-1zM9,22h5v1h-5zM15,22h2v1h-2zM19,22h1v1h-1zM21,22h1v1h-1zM25,22h1v1h-1zM29,22h1v1h-1zM1,23h7v1h-7zM9,23h4v1h-4zM14,23h3v1h-3zM20,23h2v1h-2zM23,23h1v1h-1zM25,23h3v1h-3zM29,23h1v1h-1zM1,24h1v1h-1zM7,24h1v1h-1zM10,24h1v1h-1zM12,24h3v1h-3zM18,24h1v1h-1zM20,24h2v1h-2zM25,24h1v1h-1zM29,24h1v1h-1zM1,25h1v1h-1zM3,25h3v1h-3zM7,25h1v1h-1zM9,25h1v1h-1zM11,25h1v1h-1zM14,25h1v1h-1zM16,25h1v1h-1zM18,25h9v1h-9zM29,25h1v1h-1zM1,26h1v1h-1zM3,26h3v1h-3zM7,26h1v1h-1zM10,26h1v1h-1zM15,26h5v1h-5zM21,26h2v1h-2zM29,26h1v1h-1zM1,27h1v1h-1zM3,27h3v1h-3zM7,27h1v1h-1zM11,27h4v1h-4zM16,27h1v1h-1zM19,27h2v1h-2zM22,27h1v1h-1zM26,27h4v1h-4zM1,28h1v1h-1zM7,28h1v1h-1zM10,28h2v1h-2zM14,28h1v1h-1zM16,28h3v1h-3zM21,28h1v1h-1zM23,28h4v1h-4zM28,28h2v1h-2zM1,29h7v1h-7zM9,29h1v1h-1zM12,29h3v1h-3zM16,29h1v1h-1zM18,29h1v1h-1zM21,29h1v1h-1zM25,29h2v1h-2zM28,29h1v1h-1z" fill="#111"/></svg>';
 
@@ -271,6 +343,75 @@
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
     overlay.querySelector('#qr-close-btn').addEventListener('click', close);
     document.addEventListener('keydown', onKey);
+  }
+
+  // ---------- Auto-scroll (teleprompter) ----------
+  // px/sec speed levels, derived from accordiespartiti.it's own auto-scroll tuning
+  // (their ms-per-pixel delays converted to px/sec) so the default pace is comfortable
+  // for singing along. Level 4 matches their desktop default. Exposed as an array/index
+  // now so a future +/- speed control just has to change scrollSpeedLevel.
+  var SCROLL_SPEEDS = [7, 8, 11, 13, 17, 22, 29, 38, 50, 67];
+  var scrollSpeedLevel = 4;
+
+  function openTeleprompter(song) {
+    var overlay = document.createElement('div');
+    overlay.className = 'teleprompter-overlay';
+    overlay.innerHTML =
+      '<div class="teleprompter-topbar">' +
+        '<div class="tp-title">' + esc(song.title) + '<span class="tp-artist">' + esc(song.artist) + '</span></div>' +
+        '<button class="teleprompter-close" id="tp-close" title="Chiudi" aria-label="Chiudi">' + CLOSE_ICON + '</button>' +
+      '</div>' +
+      '<div class="teleprompter-scroll" id="tp-scroll"><div class="lyrics">' + buildLyricsHTML(song, viewMode) + '</div></div>' +
+      '<button class="scroll-fab" id="tp-toggle">' + PLAY_ICON + '</button>';
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+
+    var scrollEl = overlay.querySelector('#tp-scroll');
+    var toggleBtn = overlay.querySelector('#tp-toggle');
+    var timerId = null;
+    var lastTs = null;
+
+    function tick() {
+      var now = Date.now();
+      if (lastTs != null) {
+        scrollEl.scrollTop += SCROLL_SPEEDS[scrollSpeedLevel] * ((now - lastTs) / 1000);
+      }
+      lastTs = now;
+    }
+    function play() {
+      toggleBtn.innerHTML = PAUSE_ICON;
+      toggleBtn.setAttribute('title', 'Metti in pausa');
+      toggleBtn.setAttribute('aria-label', 'Metti in pausa');
+      lastTs = null;
+      if (timerId == null) timerId = setInterval(tick, 30);
+    }
+    function pause() {
+      toggleBtn.innerHTML = PLAY_ICON;
+      toggleBtn.setAttribute('title', 'Riprendi');
+      toggleBtn.setAttribute('aria-label', 'Riprendi');
+      if (timerId != null) clearInterval(timerId);
+      timerId = null;
+    }
+    function close() {
+      pause();
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('hashchange', close);
+      overlay.remove();
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); toggleBtn.click(); }
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (timerId != null) pause(); else play();
+    });
+    overlay.querySelector('#tp-close').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('hashchange', close);
+
+    play();
   }
 
   function renderTopbar(mode, song) {
@@ -306,7 +447,7 @@
     }
   }
 
-  function renderIndex(filter) {
+  function renderIndex(filter, focusInput) {
     renderTopbar('index');
     var f = (filter || '').trim().toLowerCase();
     var list = SONGS.filter(function (s) {
@@ -342,16 +483,18 @@
       '</div>';
 
     var input = document.getElementById('search-input');
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
+    if (focusInput) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
     input.addEventListener('input', function () {
-      renderIndex(input.value);
+      renderIndex(input.value, true);
     });
 
     document.querySelectorAll('.sort-switch button').forEach(function (btn) {
       btn.addEventListener('click', function () {
         sortMode = btn.dataset.sort;
-        renderIndex(input.value);
+        renderIndex(input.value, false);
       });
     });
   }
@@ -374,8 +517,9 @@
   function buildLyricsHTML(song, mode) {
     return song.lyrics.map(function (sec) {
       var lines = sec.lines.map(function (l) {
-        var html = mode === 'inline' ? renderChordProLine(l.text) : esc(stripChords(l.text));
-        return '<div' + (l.italic ? ' class="italic-line"' : '') + '>' + html + '</div>';
+        var html = mode === 'inline' ? renderChordAboveLine(l.text) : esc(stripChords(l.text));
+        var cls = [l.italic ? 'italic-line' : '', mode === 'inline' ? 'chordpro-row' : ''].filter(Boolean).join(' ');
+        return '<div' + (cls ? ' class="' + cls + '"' : '') + '>' + html + '</div>';
       }).join('');
       return '<section><div class="lbl">' + esc(sec.section) + '</div><div class="lines">' + lines + '</div></section>';
     }).join('');
@@ -422,13 +566,17 @@
         '<div class="mode-switch">' + modeButtons + '</div>' +
         '<div class="lyrics" id="lyrics-area"></div>' +
       '</div>' +
-      '<footer class="hint">Scorri per il testo completo · <a href="#/">torna all’indice</a></footer>';
+      '<footer class="hint">Scorri per il testo completo · <a href="#/">torna all’indice</a></footer>' +
+      '<button class="scroll-fab" id="scroll-fab" title="Scorrimento automatico" aria-label="Scorrimento automatico">' + PLAY_ICON + '</button>';
 
     document.querySelectorAll('.mode-switch button').forEach(function (btn) {
       btn.addEventListener('click', function () {
         viewMode = btn.dataset.mode;
         applyMode(song);
       });
+    });
+    document.getElementById('scroll-fab').addEventListener('click', function () {
+      openTeleprompter(song);
     });
     applyMode(song);
     window.scrollTo(0, 0);

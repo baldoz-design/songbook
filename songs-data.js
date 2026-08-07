@@ -1307,35 +1307,99 @@ const SONGS = [
     "flag": "it",
     "chordMap": [
       {
-        "label": "Intro",
-        "chords": "A · D · A · E"
+        "label": "Strumentale",
+        "chords": "D · A · E"
       },
       {
         "label": "Verse",
-        "chords": "A · E · A – D · A · D – D · E · F#m – D · A · E · A"
+        "chords": "A · E · D · F#m"
       },
       {
-        "label": "Bridge",
-        "chords": "F#m · D · A · E · A – D · E · F#m – D · A · E · F#m"
+        "label": "Strumentale",
+        "chords": "A · D · E"
+      },
+      {
+        "label": "Verse",
+        "chords": "A · E · D · F#m"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "F#m · A · D · E"
+      },
+      {
+        "label": "Verse",
+        "chords": "A · E · D · F#m"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "A · D · E"
+      },
+      {
+        "label": "Verse",
+        "chords": "A · E · D · F#m"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "F#m · A · D · E"
+      },
+      {
+        "label": "Verse",
+        "chords": "A · E · D · F#m"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "A · D · E"
+      },
+      {
+        "label": "Verse",
+        "chords": "A · E · D · F#m"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "F#m · A · D · E"
+      },
+      {
+        "label": "Verse",
+        "chords": "A · E · D · F#m"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "A · D · E"
+      },
+      {
+        "label": "Verse",
+        "chords": "A · E · D · F#m"
       }
     ],
     "lyrics": [
       {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "D A D A E A D A E A D A E A D A E"
+      },
+      {
         "section": "Verse",
         "lines": [
           {
-            "text": "All'ombra [A] [E] [A] dell'ultimo sole"
+            "text": "All’ombra [A] [E] dell’ultimo [A] sole"
           },
           {
             "text": "si era [D] assopito un [A] pescatore"
           },
           {
-            "text": "e aveva un [D] solco [E] lungo [F#m] il viso"
+            "text": "e aveva un [D] solco [E] lungo il [F#m] viso"
           },
           {
-            "text": "[D] come una [A] specie [E] di [A] [D] [A] [E] sorriso."
+            "text": "[D] come una [A] specie [E] di [A] [D] [A] sorriso."
           }
         ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "A D A E"
       },
       {
         "section": "Verse",
@@ -1350,43 +1414,61 @@ const SONGS = [
             "text": "due occhi [D] enormi [E] di [F#m] paura"
           },
           {
-            "text": "[D] eran gli [A] specchi [E] di [A] un'avventura."
+            "text": "[D] eran gli [A] specchi [E] di [A] un’avventura."
           }
         ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "F#m A D A E A D A E A D A E A D A E"
       },
       {
         "section": "Verse",
         "lines": [
           {
-            "text": "E chiese al [A] vecchio, [E] “Dammi [A] il pane"
+            "text": "E chiese al [A] vecchio, [E] “Dammi il [A] pane"
           },
           {
-            "text": "ho poco [D] tempo e troppa [A] fame“"
+            "text": "ho poco [D] tempo e troppa [A] fame”"
           },
           {
-            "text": "e chiese al [D] vecchio, [E] “Dammi [F#m] il vino"
+            "text": "e chiese al [D] vecchio, [E] “Dammi il [F#m] vino"
           },
           {
-            "text": "[D] ho sete e [A] sono [E] un [A] [D] [A] [E] assassino“."
+            "text": "[D] ho sete e [A] sono [E] un [A] [D] [A] assassino”."
           }
         ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "A D A E"
       },
       {
         "section": "Verse",
         "lines": [
           {
-            "text": "Gli occhi [A] dischiuse il [E] vecchio [A] al giorno"
+            "text": "Gli occhi [A] dischiuse il [E] vecchio al [A] giorno"
           },
           {
-            "text": "non si [D] guardò neppure [A] intorno"
+            "text": "non si guardò [D] neppure [A] intorno"
           },
           {
-            "text": "ma versò il [D] vino e [E] spezzò [F#m] il pane"
+            "text": "ma versò il [D] vino e [E] spezzò il [F#m] pane"
           },
           {
-            "text": "[D] per chi [A] diceva ho [E] sete e [A] ho fame."
+            "text": "[D] per chi [A] diceva ho [E] sete e ho [A] fame."
           }
         ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "F#m A D A E A D A E A D A E A D A E"
       },
       {
         "section": "Verse",
@@ -1398,12 +1480,18 @@ const SONGS = [
             "text": "poi via di [D] nuovo verso il [A] vento"
           },
           {
-            "text": "poi via di [D] nuovo [E] verso [F#m] il sole"
+            "text": "poi via di [D] nuovo [E] verso il [F#m] sole"
           },
           {
-            "text": "[D] dietro alle [A] spalle [E] un [A] [D] [A] [E] pescatore."
+            "text": "[D] dietro alle [A] spalle [E] un [A] [D] [A] pescatore."
           }
         ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "A D A E"
       },
       {
         "section": "Verse",
@@ -1418,9 +1506,15 @@ const SONGS = [
             "text": "è già il [D] rimpianto [E] di un [F#m] aprile"
           },
           {
-            "text": "[D] giocato [A] all'ombra [E] di un [A] cortile."
+            "text": "[D] giocato [A] all’ombra [E] di un [A] cortile."
           }
         ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "F#m A D A E A D A E A D A E A D A E"
       },
       {
         "section": "Verse",
@@ -1435,27 +1529,33 @@ const SONGS = [
             "text": "chiesero al [D] vecchio [E] se lì [F#m] vicino"
           },
           {
-            "text": "[D] fosse [A] passato [E] un [A] [D] [A] [E] assassino."
+            "text": "[D] fosse [A] passato [E] un [A] [D] [A] assassino."
           }
         ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "A D A E"
       },
       {
         "section": "Verse",
         "lines": [
           {
-            "text": "Ma all'ombra [A] [E] [A] dell'ultimo sole"
+            "text": "Ma all’ombra [A] [E] dell’ultimo [A] sole"
           },
           {
             "text": "si era [D] assopito il [A] pescatore"
           },
           {
-            "text": "e aveva un [D] solco [E] lungo [F#m] il viso"
+            "text": "e aveva un [D] solco [E] lungo il [F#m] viso"
           },
           {
             "text": "[D] come una [A] specie [E] di [A] sorriso."
           },
           {
-            "text": "e aveva un [D] solco [E] lungo [F#m] il viso"
+            "text": "e aveva un [D] solco [E] lungo il [F#m] viso"
           },
           {
             "text": "[D] come una [A] specie [E] di [A] sorriso."
@@ -2310,28 +2410,28 @@ const SONGS = [
         "section": "Verse",
         "lines": [
           {
-            "text": "[Am7] L'erba è [D] alta ormai lo [G] [Em] [Am7] so"
+            "text": "[Am7] L'erba è [D] alta ormai lo [G] so [Em]"
           },
           {
-            "text": "e [D] dovrei potare [G] il [Em] [Am7] melo"
+            "text": "[Am7] e dovrei [D] potare [G] il [Em] [Am7] melo"
           },
           {
-            "text": "quanta [D] polvere [G] [Em] [Am7] c'è"
+            "text": "quanta [D] polvere [G] [Em] c'è"
           },
           {
-            "text": "dentro [D] casa è tutto [G] [G/F#] un [Em] [Am7] velo"
+            "text": "[Am7] dentro [D] casa è tutto [G] [G/F#] un [Em] [Am7] velo"
           },
           {
-            "text": "La [D7] cucina guarda che [G] [Em] [Am7] cos'è"
+            "text": "La [D7] cucina guarda che [G] cos'è [Em]"
           },
           {
-            "text": "quanti [D7] piatti sporchi [G] da [Em] [Am7] lavare"
+            "text": "[Am7] quanti [D7] piatti sporchi [G] da [Em] [Am7] lavare"
           },
           {
-            "text": "e mia [D7] madre sempre [G] [Em] [Am7] qui"
+            "text": "e mia [D7] madre sempre [G] [Em] qui"
           },
           {
-            "text": "che [D7] ripete non [G] lasciarti [Em] [Am7] andare"
+            "text": "[Am7] che ripete [D7] non [G] lasciarti [Em] [Am7] andare"
           }
         ]
       },
@@ -2339,16 +2439,16 @@ const SONGS = [
         "section": "Verse",
         "lines": [
           {
-            "text": "E la gente intorno a [G] [Em] [Am7] me"
+            "text": "E la gente intorno a [G] me [Em]"
           },
           {
-            "text": "come un [D] gufo vuole [G] [Em] [Am7] guardare"
+            "text": "[Am7] come un [D] gufo vuole [G] [Em] [Am7] guardare"
           },
           {
-            "text": "ma di [D] strano cosa [G] [Em] [Am7] c'è"
+            "text": "ma di [D] strano cosa [G] [Em] c'è"
           },
           {
-            "text": "questa [D] casa ha visto [G] [Em] [Am7] amore"
+            "text": "[Am7] questa [D] casa ha visto [G] [Em] [Am7] a----more"
           },
           {
             "text": "oggi [D] vede un uomo [G] che [Em] [Am7] muore"
@@ -2362,16 +2462,16 @@ const SONGS = [
         "section": "Verse",
         "lines": [
           {
-            "text": "[Am7] La [D] poltrona a fiori è vecchia [G] [Em] [Am7] oramai"
+            "text": "[Am7] La [D] poltrona a fiori è vecchia [G] [Em] oramai"
           },
           {
-            "text": "quello [D7] strappo è [G] da [Em7] [Am7] cucire"
+            "text": "[Am7] quello [D7] strappo è [G] da [Em7] [Am7] cucire"
           },
           {
-            "text": "ho la [D7] barba lunga come tu la [G] [Em7] [Am7/9] vuoi"
+            "text": "ho la [D7] barba lunga come tu la [G] [Em7] vuoi"
           },
           {
-            "text": "ed ho [D] voglia [G] di [Em] [Am7] morire"
+            "text": "[Am7/9] ed ho [D] voglia [G] di [Em] [Am7] morire"
           }
         ]
       },
@@ -2379,16 +2479,16 @@ const SONGS = [
         "section": "Verse",
         "lines": [
           {
-            "text": "Un panino una birra e [G] [Em] [Am7] poi"
+            "text": "Un panino una birra e [G] [Em] poi"
           },
           {
-            "text": "la tua [D] bocca [G] da [Em] [Am7] baciare"
+            "text": "[Am7] la tua [D] bocca [G] da [Em] [Am7] baciare"
           },
           {
-            "text": "e la [D] fiamma si alza ancora dentro [G] [Em] [Am7] me"
+            "text": "e la [D] fiamma si alza ancora dentro [G] me [Em]"
           },
           {
-            "text": "questa [D] casa è tutta [G] da [Em] bruciare"
+            "text": "[Am7] questa [D] casa è tutta [G] da [Em] bruciare"
           },
           {
             "text": "questa [D] casa è tutta [G] da [Em] bruciare"

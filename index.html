@@ -27,6 +27,9 @@
   a { color: inherit; }
   .app { max-width: 990px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
 
+  #view { opacity: 1; transition: opacity 130ms ease; }
+  #view.view-fading { opacity: 0; }
+
   header.topbar {
     position: sticky; top: 0; z-index: 5;
     background: var(--ink); color: #fff;
@@ -102,7 +105,12 @@
 
   .lyrics { margin-top: 1.4em; display: flex; flex-direction: column; gap: 1.3em; }
   .lyrics section .lbl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; color: var(--faint); text-transform: uppercase; margin-bottom: 0.4em; }
+  .lyrics section.instrumental-section .lbl { margin-bottom: 0.5em; }
+  .instrumental-chords { display: flex; flex-wrap: wrap; gap: 0.5em 1.2em; }
+  .instrumental-chords .instr-chord { font-weight: 800; font-size: 1.05rem; color: #b5432e; }
   .lyrics section .lines { font-size: 1.15rem; font-weight: 500; line-height: 1.55; }
+  .lyrics section .lines > div { margin-bottom: 0.38em; }
+  .lyrics section .lines > div:last-child { margin-bottom: 0; }
   .lyrics section .lines .italic-line { font-size: 0.72em; font-style: italic; color: #9a9a9a; }
   .lyrics section .lines .chordpro-row {
     display: flex; flex-wrap: wrap; align-items: flex-end;
@@ -170,11 +178,16 @@
   .teleprompter-overlay {
     position: fixed; inset: 0; z-index: 25; background: var(--bg);
     display: flex; flex-direction: column;
+    opacity: 0;
+    /* Slow, "scenic" fade on purpose — this duration must match TP_FADE_MS in the JS below. */
+    transition: opacity 900ms ease;
   }
+  .teleprompter-overlay.tp-visible { opacity: 1; }
   .teleprompter-topbar {
     flex: none; display: flex; align-items: center; justify-content: space-between;
     padding: max(14px, env(safe-area-inset-top)) 20px 12px;
   }
+  .teleprompter-topbar { position: relative; z-index: 6; }
   .teleprompter-topbar .tp-title { font-weight: 800; font-size: 0.95rem; letter-spacing: 0.01em; }
   .teleprompter-topbar .tp-title .tp-artist { display: block; font-weight: 500; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
   .teleprompter-close {
@@ -184,13 +197,47 @@
   .teleprompter-close svg { width: 22px; height: 22px; display: block; }
   .teleprompter-close:hover { opacity: 0.7; }
   .teleprompter-scroll {
-    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    padding: 42vh 22px 50vh;
+    flex: 1; overflow-y: auto;
+    padding: 23vh 22px 50vh;
+    --tp-scale: 1;
   }
   .teleprompter-scroll .lyrics {
     display: block; column-count: 1; max-width: 640px; margin: 1.2em auto 0;
   }
-  .teleprompter-scroll .lyrics section { break-inside: auto; }
+  /* display:block above drops the base .lyrics flex "gap" between sections, so the
+     natural pauses between verses/chorus collapsed to nothing while scrolling —
+     restore it explicitly, generous since this is the "performance" reading view. */
+  .teleprompter-scroll .lyrics section { break-inside: auto; margin-bottom: 2.2em; }
+  .teleprompter-scroll .lyrics section:last-child { margin-bottom: 0; }
+  .teleprompter-scroll .lyrics section .lbl { font-size: calc(0.68rem * var(--tp-scale)); }
+  .teleprompter-scroll .lyrics section .lines { font-size: calc(1.15rem * var(--tp-scale)); }
+
+  /* Pre-play settings sheet — dim scrim over the (already visible) lyrics behind it,
+     so speed/text-size changes preview live against the real content. */
+  .tp-settings-scrim {
+    position: fixed; inset: 0; z-index: 4;
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .tp-settings-scrim.tp-hidden { display: none; }
+  .tp-settings-card {
+    background: var(--card); color: var(--ink); border-radius: 16px;
+    padding: 22px 22px 20px; width: 100%; max-width: 340px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+  .tp-settings-card h3 { margin: 0 0 18px; font-size: 0.95rem; font-weight: 800; text-align: center; }
+  .tp-settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .tp-settings-row:last-child { margin-bottom: 0; }
+  .tp-settings-row .tp-settings-label { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+  .tp-settings-stepper { display: flex; align-items: center; gap: 12px; flex: none; }
+  .tp-settings-stepper button {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line);
+    background: none; color: var(--ink); font: inherit; font-weight: 700; font-size: 1.05rem;
+    line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .tp-settings-stepper button:hover { border-color: var(--ink); }
+  .tp-settings-stepper button:active { transform: scale(0.92); }
+  .tp-settings-stepper .tp-settings-value { min-width: 2.2em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
 
   @page { size: A4 landscape; margin: 0; }
   @media print {
@@ -348,10 +395,20 @@
   // ---------- Auto-scroll (teleprompter) ----------
   // px/sec speed levels, derived from accordiespartiti.it's own auto-scroll tuning
   // (their ms-per-pixel delays converted to px/sec) so the default pace is comfortable
-  // for singing along. Level 4 matches their desktop default. Exposed as an array/index
-  // now so a future +/- speed control just has to change scrollSpeedLevel.
+  // for singing along. DEFAULT_SPEED_LEVEL matches their desktop default. scrollSpeedLevel
+  // persists across pause/resume and across songs (module-level), same as textSizeLevel.
   var SCROLL_SPEEDS = [7, 8, 11, 13, 17, 22, 29, 38, 50, 67];
-  var scrollSpeedLevel = 4;
+  // Marco found the reference site's own default (level 4, 17px/s) too fast in practice —
+  // start gentler at level 2; the + stepper can still reach the original pace and beyond.
+  var DEFAULT_SPEED_LEVEL = 2;
+  var scrollSpeedLevel = DEFAULT_SPEED_LEVEL;
+  // Text-size multipliers for the teleprompter only (doesn't affect the normal song page).
+  var TEXT_SCALES = [0.75, 0.85, 0.92, 1, 1.15, 1.32, 1.52, 1.75, 2];
+  var DEFAULT_TEXT_LEVEL = 3;
+  var textSizeLevel = DEFAULT_TEXT_LEVEL;
+  // Must match the .teleprompter-overlay transition-duration in the CSS above —
+  // entering "play" mode is meant to feel like a slow, deliberate scenic fade.
+  var TP_FADE_MS = 900;
 
   function openTeleprompter(song) {
     var overlay = document.createElement('div');
@@ -362,56 +419,139 @@
         '<button class="teleprompter-close" id="tp-close" title="Chiudi" aria-label="Chiudi">' + CLOSE_ICON + '</button>' +
       '</div>' +
       '<div class="teleprompter-scroll" id="tp-scroll"><div class="lyrics">' + buildLyricsHTML(song, viewMode) + '</div></div>' +
-      '<button class="scroll-fab" id="tp-toggle">' + PLAY_ICON + '</button>';
+      '<div class="tp-settings-scrim" id="tp-settings">' +
+        '<div class="tp-settings-card">' +
+          '<h3>Scorrimento automatico</h3>' +
+          '<div class="tp-settings-row">' +
+            '<span class="tp-settings-label">Velocità di riproduzione</span>' +
+            '<span class="tp-settings-stepper">' +
+              '<button type="button" id="tp-speed-down" aria-label="Diminuisci velocità">&minus;</button>' +
+              '<span class="tp-settings-value" id="tp-speed-value"></span>' +
+              '<button type="button" id="tp-speed-up" aria-label="Aumenta velocità">+</button>' +
+            '</span>' +
+          '</div>' +
+          '<div class="tp-settings-row">' +
+            '<span class="tp-settings-label">Grandezza testo</span>' +
+            '<span class="tp-settings-stepper">' +
+              '<button type="button" id="tp-size-down" aria-label="Riduci testo">&minus;</button>' +
+              '<span class="tp-settings-value" id="tp-size-value"></span>' +
+              '<button type="button" id="tp-size-up" aria-label="Ingrandisci testo">+</button>' +
+            '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<button class="scroll-fab" id="tp-toggle">' + PAUSE_ICON + '</button>';
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
+    void overlay.offsetHeight; // force reflow so the opacity:0 start is committed before...
+    overlay.classList.add('tp-visible'); // ...this triggers the fade-in transition
 
     var scrollEl = overlay.querySelector('#tp-scroll');
     var toggleBtn = overlay.querySelector('#tp-toggle');
+    var settingsEl = overlay.querySelector('#tp-settings');
+    var speedValueEl = overlay.querySelector('#tp-speed-value');
+    var sizeValueEl = overlay.querySelector('#tp-size-value');
     var timerId = null;
     var lastTs = null;
+    // Some mobile WebKit builds round scrollTop to an integer on both read and
+    // write, so accumulating sub-pixel amounts via "scrollTop += 0.5" can get
+    // truncated back to the same integer every tick and never actually move.
+    // Keep our own float accumulator and only ever write whole-pixel deltas.
+    var carry = 0;
+
+    function fmtOffset(n) { return n > 0 ? '+' + n : String(n); }
+    function updateSettingsUI() {
+      speedValueEl.textContent = fmtOffset(scrollSpeedLevel - DEFAULT_SPEED_LEVEL);
+      sizeValueEl.textContent = fmtOffset(textSizeLevel - DEFAULT_TEXT_LEVEL);
+      scrollEl.style.setProperty('--tp-scale', TEXT_SCALES[textSizeLevel]);
+    }
+    // The floating button itself is the only play/pause control — it stays visible
+    // in both states and just swaps icon, rather than a separate "start" CTA inside
+    // the settings card.
+    function showSettings() {
+      updateSettingsUI();
+      settingsEl.classList.remove('tp-hidden');
+      toggleBtn.innerHTML = PLAY_ICON;
+      toggleBtn.setAttribute('title', 'Riprendi');
+      toggleBtn.setAttribute('aria-label', 'Riprendi');
+    }
+    function hideSettings() {
+      settingsEl.classList.add('tp-hidden');
+      toggleBtn.innerHTML = PAUSE_ICON;
+      toggleBtn.setAttribute('title', 'Metti in pausa');
+      toggleBtn.setAttribute('aria-label', 'Metti in pausa');
+    }
 
     function tick() {
       var now = Date.now();
       if (lastTs != null) {
-        scrollEl.scrollTop += SCROLL_SPEEDS[scrollSpeedLevel] * ((now - lastTs) / 1000);
+        carry += SCROLL_SPEEDS[scrollSpeedLevel] * ((now - lastTs) / 1000);
+        var whole = Math.floor(carry);
+        if (whole > 0) {
+          scrollEl.scrollTop += whole;
+          carry -= whole;
+        }
       }
       lastTs = now;
     }
-    function play() {
-      toggleBtn.innerHTML = PAUSE_ICON;
-      toggleBtn.setAttribute('title', 'Metti in pausa');
-      toggleBtn.setAttribute('aria-label', 'Metti in pausa');
+    function startScrolling() {
+      hideSettings();
       lastTs = null;
+      carry = 0;
       if (timerId == null) timerId = setInterval(tick, 30);
     }
-    function pause() {
-      toggleBtn.innerHTML = PLAY_ICON;
-      toggleBtn.setAttribute('title', 'Riprendi');
-      toggleBtn.setAttribute('aria-label', 'Riprendi');
-      if (timerId != null) clearInterval(timerId);
-      timerId = null;
+    // Pausing always brings the settings sheet back up (over the dimmed, paused
+    // lyrics) so speed/text-size can be adjusted before resuming — by design.
+    function pauseToSettings() {
+      if (timerId != null) { clearInterval(timerId); timerId = null; }
+      showSettings();
     }
+    var closed = false;
     function close() {
-      pause();
+      if (closed) return;
+      closed = true;
+      if (timerId != null) clearInterval(timerId);
+      overlay.classList.remove('tp-visible');
       document.body.style.overflow = '';
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('hashchange', close);
-      overlay.remove();
+      setTimeout(function () { overlay.remove(); }, TP_FADE_MS);
     }
     function onKey(e) {
       if (e.key === 'Escape') { close(); return; }
-      if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); toggleBtn.click(); }
+      if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        if (timerId != null) pauseToSettings(); else startScrolling();
+      }
+    }
+    function stepSpeed(delta) {
+      scrollSpeedLevel = Math.max(0, Math.min(SCROLL_SPEEDS.length - 1, scrollSpeedLevel + delta));
+      updateSettingsUI();
+    }
+    function stepTextSize(delta) {
+      textSizeLevel = Math.max(0, Math.min(TEXT_SCALES.length - 1, textSizeLevel + delta));
+      updateSettingsUI();
     }
 
     toggleBtn.addEventListener('click', function () {
-      if (timerId != null) pause(); else play();
+      if (timerId != null) pauseToSettings(); else startScrolling();
     });
+    overlay.querySelector('#tp-speed-down').addEventListener('click', function () { stepSpeed(-1); });
+    overlay.querySelector('#tp-speed-up').addEventListener('click', function () { stepSpeed(1); });
+    overlay.querySelector('#tp-size-down').addEventListener('click', function () { stepTextSize(-1); });
+    overlay.querySelector('#tp-size-up').addEventListener('click', function () { stepTextSize(1); });
     overlay.querySelector('#tp-close').addEventListener('click', close);
     document.addEventListener('keydown', onKey);
     window.addEventListener('hashchange', close);
 
-    play();
+    // Play starts scrolling immediately with the current (persisted) settings — no
+    // gate in front of it. The settings sheet only appears when pausing (see
+    // pauseToSettings above), so adjusting speed/text-size never blocks the initial
+    // tap of the play button. updateSettingsUI still runs once up front so a
+    // text-size chosen in a previous session/song applies from the first frame,
+    // not only after the first pause.
+    updateSettingsUI();
+    startScrolling();
   }
 
   function renderTopbar(mode, song) {
@@ -493,16 +633,28 @@
 
     document.querySelectorAll('.sort-switch button').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        if (btn.dataset.sort === sortMode) return; // already sorted this way, nothing to fade
         sortMode = btn.dataset.sort;
-        renderIndex(input.value, false);
+        fadeSwap(view, function () { renderIndex(input.value, false); }, ROUTE_FADE_MS);
       });
     });
   }
 
   function hasInlineChords(song) {
     return song.lyrics.some(function (sec) {
-      return sec.lines.some(function (l) { return l.text.indexOf('[') !== -1; });
+      return (sec.lines || []).some(function (l) { return l.text.indexOf('[') !== -1; });
     });
+  }
+
+  // Instrumental breaks (an intro/interlude with no sung words) are their own
+  // section — { section: "Strumentale", instrumental: true, chords: "C F C G" } —
+  // rendered as a verse-like paragraph with just a label and, outside "Solo testo",
+  // a row of chord chips. This keeps a real instrumental passage from being
+  // mis-attached to whatever the last sung word happened to be.
+  function renderInstrumentalChords(chordsStr) {
+    return String(chordsStr || '').split(/\s+/).filter(Boolean).map(function (t) {
+      return '<span class="instr-chord">' + esc(t) + '</span>';
+    }).join('');
   }
 
   function buildChordMapHTML(song) {
@@ -516,6 +668,12 @@
 
   function buildLyricsHTML(song, mode) {
     return song.lyrics.map(function (sec) {
+      if (sec.instrumental) {
+        var chordsHTML = mode !== 'text' && sec.chords
+          ? '<div class="instrumental-chords">' + renderInstrumentalChords(sec.chords) + '</div>'
+          : '';
+        return '<section class="instrumental-section"><div class="lbl">' + esc(sec.section) + '</div>' + chordsHTML + '</section>';
+      }
       var lines = sec.lines.map(function (l) {
         var html = mode === 'inline' ? renderChordAboveLine(l.text) : esc(stripChords(l.text));
         var cls = [l.italic ? 'italic-line' : '', mode === 'inline' ? 'chordpro-row' : ''].filter(Boolean).join(' ');
@@ -599,12 +757,19 @@
       chordMap = '<div class="print-chord-map" style="margin-top:0.7em; padding:0.55em 0; border-bottom:1px solid #dcdcdc; display:flex; flex-wrap:wrap; gap:0.5em 2.2em;">' + rows + '</div>';
     }
     var sections = song.lyrics.map(function (sec) {
+      var label = '<div style="font-size:0.72em; font-weight:700; letter-spacing:0.16em; color:#aaa; text-transform:uppercase; margin-bottom:0.35em;">' + esc(sec.section) + '</div>';
+      if (sec.instrumental) {
+        var chips = String(sec.chords || '').split(/\s+/).filter(Boolean).map(function (t) {
+          return '<span style="font-weight:800; color:#b5432e; margin-right:1em;">' + esc(t) + '</span>';
+        }).join('');
+        return '<section style="break-inside:avoid; margin-bottom:0.95em;">' + label +
+          '<div style="font-size:1.1em; line-height:1.5;">' + chips + '</div></section>';
+      }
       var lines = sec.lines.map(function (l) {
         var style = l.italic ? 'font-size:0.72em; font-style:italic; color:#9a9a9a;' : '';
         return '<div' + (style ? ' style="' + style + '"' : '') + '>' + esc(stripChords(l.text)) + '</div>';
       }).join('');
-      return '<section style="break-inside:avoid; margin-bottom:0.95em;">' +
-        '<div style="font-size:0.72em; font-weight:700; letter-spacing:0.16em; color:#aaa; text-transform:uppercase; margin-bottom:0.35em;">' + esc(sec.section) + '</div>' +
+      return '<section style="break-inside:avoid; margin-bottom:0.95em;">' + label +
         '<div style="font-size:1.4em; font-weight:500; line-height:1.5;">' + lines + '</div>' +
         '</section>';
     }).join('');
@@ -712,17 +877,35 @@
     window.scrollTo(0, 0);
   }
 
+  var ROUTE_FADE_MS = 130;
+  // Fades `el` out, runs `mutate()` to swap its content while invisible, then fades it
+  // back in. Shared by page-to-page routing and by the index sort switch, so every
+  // content change in the app uses the same soft transition instead of a hard cut.
+  function fadeSwap(el, mutate, duration) {
+    el.classList.add('view-fading');
+    setTimeout(function () {
+      mutate();
+      void el.offsetHeight; // force reflow so the fade-in transition actually runs
+      el.classList.remove('view-fading');
+    }, duration);
+  }
+
   function route() {
     var hash = location.hash || '#/';
     document.querySelector('.app').classList.toggle('print-active', hash === '#/print');
     var m = hash.match(/^#\/song\/(.+)$/);
-    if (hash === '#/print') {
-      renderPrintView();
-    } else if (m) {
-      renderSong(decodeURIComponent(m[1]));
-    } else {
-      renderIndex('');
+    function doRender() {
+      if (hash === '#/print') {
+        renderPrintView();
+      } else if (m) {
+        renderSong(decodeURIComponent(m[1]));
+      } else {
+        renderIndex('');
+      }
     }
+    // Skip the fade on first load (nothing on screen yet to fade out).
+    if (!view.hasChildNodes()) { doRender(); return; }
+    fadeSwap(view, doRender, ROUTE_FADE_MS);
   }
 
   window.addEventListener('hashchange', route);

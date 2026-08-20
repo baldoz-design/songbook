@@ -3174,6 +3174,338 @@ const SONGS = [
       }
     ],
     "photo": "photos/bob-dylan.jpg"
+  },
+  {
+    "id": "io-vorrei-non-vorrei-ma-se-vuoi",
+    "title": "Io Vorrei... Non Vorrei... Ma Se Vuoi",
+    "artist": "Lucio Battisti",
+    "year": "1972",
+    "capo": "0",
+    "transpose": "+0",
+    "flag": "it",
+    "chordMap": [
+      {
+        "label": "Verse",
+        "chords": "Em · Am7 · Am/F# · B7 · G · C7+ · F · Em/D"
+      },
+      {
+        "label": "Chorus",
+        "chords": "E · A · B"
+      },
+      {
+        "label": "Verse",
+        "chords": "Em · Am7 · Am/F# · B7 · G · C7+ · F · Em/D"
+      },
+      {
+        "label": "Chorus",
+        "chords": "E · A · B"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "E · A · B"
+      }
+    ],
+    "lyrics": [
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "Dove [Em] vai quando poi resti [Am7] sola"
+          },
+          {
+            "text": "il [Am/F#] ricordo come [B7] sai non [Em] consola"
+          },
+          {
+            "text": "Quando lei se ne andò per [Am7] esempio"
+          },
+          {
+            "text": "[Am/F#] Trasformai la mia [B7] casa in [Em] tempio"
+          },
+          {
+            "text": "E da [G] allora solo [C7+] oggi non farnetico [F] più"
+          },
+          {
+            "text": "[B7] a guarirmi chi [Em] fu"
+          },
+          {
+            "text": "ho [Em/D] paura a dirti [C7+] che sei tu"
+          },
+          {
+            "text": "Ora [Em] noi siamo già più [Am7] vicini"
+          },
+          {
+            "text": "Io [Am/F#] vorrei non [B7] vorrei ma se [Am/F#] vuoi"
+          }
+        ]
+      },
+      {
+        "section": "Chorus",
+        "lines": [
+          {
+            "text": "Come [E] può uno scoglio"
+          },
+          {
+            "text": "[A] arginare il mare"
+          },
+          {
+            "text": "anche [B] se non voglio"
+          },
+          {
+            "text": "torno [E] già a volare"
+          },
+          {
+            "text": "Le [A] distese azzurre"
+          },
+          {
+            "text": "e le [B] verdi terre"
+          },
+          {
+            "text": "Le [E] discese ardite"
+          },
+          {
+            "text": "e le [A] risalite"
+          },
+          {
+            "text": "su nel [B] cielo aperto"
+          },
+          {
+            "text": "e poi [E] giù il deserto"
+          },
+          {
+            "text": "e poi [A] ancora in alto"
+          },
+          {
+            "text": "con un [B] grande salto"
+          }
+        ]
+      },
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "Dove [Em] vai quando poi resti [Am7] sola"
+          },
+          {
+            "text": "senza [Am/F#] ali tu lo [B7] sai non si [Em] vola"
+          },
+          {
+            "text": "Io quel dì mi trovai per [Am7] esempio"
+          },
+          {
+            "text": "quasi [Am/F#] sperso in quel [B7] letto così [Em] ampio"
+          },
+          {
+            "text": "[G] Stalattiti sul [C7+] soffitto i miei giorni con [F] lei"
+          },
+          {
+            "text": "[B7] io la morte [Em] abbracciai"
+          },
+          {
+            "text": "ho [Em/D] paura a dirti [C7+] che per te"
+          },
+          {
+            "text": "mi svegliai"
+          },
+          {
+            "text": "[Em] Oramai fra di noi solo un [Am7] passo"
+          },
+          {
+            "text": "Io [Am/F#] vorrei non [B7] vorrei ma se [Am/F#] vuoi"
+          }
+        ]
+      },
+      {
+        "section": "Chorus",
+        "lines": [
+          {
+            "text": "Come [E] può uno scoglio"
+          },
+          {
+            "text": "[A] arginare il mare"
+          },
+          {
+            "text": "anche [B] se non voglio"
+          },
+          {
+            "text": "torno [E] già a volare"
+          },
+          {
+            "text": "Le [A] distese azzurre"
+          },
+          {
+            "text": "e le [B] verdi terre"
+          },
+          {
+            "text": "Le [E] discese ardite"
+          },
+          {
+            "text": "e le [A] risalite"
+          },
+          {
+            "text": "su nel [B] cielo aperto"
+          },
+          {
+            "text": "e poi [E] giù il deserto"
+          },
+          {
+            "text": "e poi [A] ancora in alto"
+          },
+          {
+            "text": "con un [B] grande salto"
+          }
+        ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "E A B E A B E"
+      }
+    ],
+    "photo": "photos/lucio-battisti.jpg"
+  },
+  {
+    "id": "hotel-supramonte",
+    "title": "Hotel Supramonte",
+    "artist": "Fabrizio De André",
+    "year": "1978",
+    "capo": "0",
+    "transpose": "+0",
+    "flag": "it",
+    "chordMap": [
+      {
+        "label": "Verse",
+        "chords": "D · G · Em · Bm · A"
+      },
+      {
+        "label": "Verse",
+        "chords": "D · G · Em · Bm · A"
+      },
+      {
+        "label": "Verse",
+        "chords": "D · G · Em · Bm · A"
+      }
+    ],
+    "lyrics": [
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "E se [D] vai all’Hotel Supramonte e guardi il cielo"
+          },
+          {
+            "text": "[D] tu vedrai una donna in fiammme e un uomo solo"
+          },
+          {
+            "text": "e una [G] lettera vera di notte falsa di [D] giorno"
+          },
+          {
+            "text": "e poi [Em] scuse accuse e scuse senza [D] ritorno"
+          },
+          {
+            "text": "e ora [Bm] viaggi ridi vivi o sei [A] perduta"
+          },
+          {
+            "text": "nel tuo [Bm] ordine discreto dentro il [A] cuore"
+          },
+          {
+            "text": "ma [D] dove, [A] dov’è il tuo [G] amore"
+          },
+          {
+            "text": "ma [D] dove è finito il tuo [A] amore"
+          }
+        ]
+      },
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "Grazie al [D] cielo ho una bocca per bere"
+          },
+          {
+            "text": "[D] e non è facile"
+          },
+          {
+            "text": "[D] grazie a te ho una barca da scrivere"
+          },
+          {
+            "text": "[D] ho un treno da perdere"
+          },
+          {
+            "text": "e un [G] invito all’Hotel Supramonte"
+          },
+          {
+            "text": "dove ho visto [D] la neve"
+          },
+          {
+            "text": "sul tuo [Em] corpo così dolce di fame"
+          },
+          {
+            "text": "così dolce [D] di sete"
+          },
+          {
+            "text": "passerà [Bm] anche questa stazione senza far [A] male"
+          },
+          {
+            "text": "passerà [Bm] questa pioggia sottile"
+          },
+          {
+            "text": "come passa [A] il dolore"
+          },
+          {
+            "text": "ma [D] dove, [A] dov’è il tuo [G] cuore"
+          },
+          {
+            "text": "ma [D] dove è finito il tuo [A] cuore"
+          }
+        ]
+      },
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "E ora [D] siedo sul letto del bosco"
+          },
+          {
+            "text": "[D] che ormai ha il tuo nome"
+          },
+          {
+            "text": "[D] ora il tempo è un signore distratto"
+          },
+          {
+            "text": "[D] è un bambino che dorme"
+          },
+          {
+            "text": "ma se ti [G] svegli e hai ancora paura"
+          },
+          {
+            "text": "ridammi [D] la mano"
+          },
+          {
+            "text": "cosa [Em] importa se sono caduto se sono [D] lontano"
+          },
+          {
+            "text": "perché [Bm] domani sarà un giorno lungo"
+          },
+          {
+            "text": "e senza [A] parole"
+          },
+          {
+            "text": "perché [Bm] domani sarà un giorno incerto"
+          },
+          {
+            "text": "di nuvole [A] e sole"
+          },
+          {
+            "text": "ma [D] dove, [A] dov’è il tuo [G] amore"
+          },
+          {
+            "text": "ma [D] dove è finito il tuo [A] [D] amore"
+          }
+        ]
+      }
+    ],
+    "photo": "photos/fabrizio-de-andre.jpg"
   }
 ];
 

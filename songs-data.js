@@ -2394,7 +2394,7 @@ const SONGS = [
       },
       {
         "label": "Verse",
-        "chords": "G · Em · Am7 · D"
+        "chords": "Am7 · G · Em · D"
       },
       {
         "label": "Verse",
@@ -2402,7 +2402,7 @@ const SONGS = [
       },
       {
         "label": "Verse",
-        "chords": "G · Em · Am7 · D"
+        "chords": "Am7 · G · Em · D"
       }
     ],
     "lyrics": [
@@ -2410,28 +2410,28 @@ const SONGS = [
         "section": "Verse",
         "lines": [
           {
-            "text": "[Am7] L'erba è [D] alta ormai lo [G] so [Em]"
+            "text": "[Am7] L’erba è [D] alta ormai lo [G] so [Em]"
           },
           {
-            "text": "[Am7] e dovrei [D] potare [G] il [Em] [Am7] melo"
+            "text": "[Am7] e dovrei [D] potare [G] il [Em] melo"
           },
           {
-            "text": "quanta [D] polvere [G] [Em] c'è"
+            "text": "[Am7] quanta [D] polvere [G] c’è [Em]"
           },
           {
-            "text": "[Am7] dentro [D] casa è tutto [G] [G/F#] un [Em] [Am7] velo"
+            "text": "[Am7] dentro [D] casa è tutto [G] [G/F#] un [Em] velo"
           },
           {
-            "text": "La [D7] cucina guarda che [G] cos'è [Em]"
+            "text": "[Am7] La [D7] cucina guarda che [G] cos’è [Em]"
           },
           {
-            "text": "[Am7] quanti [D7] piatti sporchi [G] da [Em] [Am7] lavare"
+            "text": "[Am7] quanti [D7] piatti sporchi [G] da [Em] lavare"
           },
           {
-            "text": "e mia [D7] madre sempre [G] [Em] qui"
+            "text": "[Am7] e mia [D7] madre sempre [G] qui [Em]"
           },
           {
-            "text": "[Am7] che ripete [D7] non [G] lasciarti [Em] [Am7] andare"
+            "text": "[Am7] che ripete [D7] non [G] lasciarti [Em] andare"
           }
         ]
       },
@@ -2439,22 +2439,22 @@ const SONGS = [
         "section": "Verse",
         "lines": [
           {
-            "text": "E la gente intorno a [G] me [Em]"
+            "text": "[Am7] E la gente intorno a [G] me [Em]"
           },
           {
-            "text": "[Am7] come un [D] gufo vuole [G] [Em] [Am7] guardare"
+            "text": "[Am7] come un [D] gufo vuole [G] [Em] guardare"
           },
           {
-            "text": "ma di [D] strano cosa [G] [Em] c'è"
+            "text": "[Am7] ma di [D] strano cosa [G] c’è [Em]"
           },
           {
-            "text": "[Am7] questa [D] casa ha visto [G] [Em] [Am7] a----more"
+            "text": "[Am7] questa [D] casa ha visto [G] [Em] a----more"
           },
           {
-            "text": "oggi [D] vede un uomo [G] che [Em] [Am7] muore"
+            "text": "[Am7] oggi [D] vede un uomo [G] che [Em] muore"
           },
           {
-            "text": "oggi [D] vede un uomo [G] che [Em] muore"
+            "text": "[Am7] oggi [D] vede un uomo [G] che [Em] muore"
           }
         ]
       },
@@ -2462,16 +2462,16 @@ const SONGS = [
         "section": "Verse",
         "lines": [
           {
-            "text": "[Am7] La [D] poltrona a fiori è vecchia [G] [Em] oramai"
+            "text": "[Am7] La [D] poltrona a fiori è vecchia [G] oramai [Em]"
           },
           {
-            "text": "[Am7] quello [D7] strappo è [G] da [Em7] [Am7] cucire"
+            "text": "[Am7] quello [D7] strappo è [G] da [Em7] cucire"
           },
           {
-            "text": "ho la [D7] barba lunga come tu la [G] [Em7] vuoi"
+            "text": "[Am7] ho la [D7] barba lunga come tu la [G] vuoi [Em7]"
           },
           {
-            "text": "[Am7/9] ed ho [D] voglia [G] di [Em] [Am7] morire"
+            "text": "[Am7/9] ed ho [D] voglia [G] di [Em] morire"
           }
         ]
       },
@@ -2479,13 +2479,13 @@ const SONGS = [
         "section": "Verse",
         "lines": [
           {
-            "text": "Un panino una birra e [G] [Em] poi"
+            "text": "[Am7] Un panino una birra e [G] poi [Em]"
           },
           {
-            "text": "[Am7] la tua [D] bocca [G] da [Em] [Am7] baciare"
+            "text": "[Am7] la tua [D] bocca [G] da [Em] baciare"
           },
           {
-            "text": "e la [D] fiamma si alza ancora dentro [G] me [Em]"
+            "text": "[Am7] e la [D] fiamma si alza ancora dentro [G] me [Em]"
           },
           {
             "text": "[Am7] questa [D] casa è tutta [G] da [Em] bruciare"
@@ -3506,6 +3506,281 @@ const SONGS = [
       }
     ],
     "photo": "photos/fabrizio-de-andre.jpg"
+  },
+  {
+    "id": "sally",
+    "title": "Sally",
+    "artist": "Vasco Rossi",
+    "year": null,
+    "capo": "0",
+    "transpose": "+0",
+    "flag": "it",
+    "chordMap": [
+      {
+        "label": "Strumentale",
+        "chords": "D · D7+ · D7 · G · D/F# · Em7"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "A · G/B · A/C# · D4 · D"
+      },
+      {
+        "label": "Verse",
+        "chords": "D · D7+ · D7 · G · D/F# · Em7 · A · G/B · A/C# · D4 · Bm · A6 · A4"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "D7+ · D7 · G · D/F# · Em7"
+      },
+      {
+        "label": "Verse",
+        "chords": "A · G/B · A/C# · D4 · D · D7+ · D7 · G · D/F# · Em7 · Bm · A6 · A4"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "D7+ · D7 · G · D/F# · Em7"
+      },
+      {
+        "label": "Verse",
+        "chords": "A · G/B · A/C# · D4 · D · D7+ · D7 · G · D/F# · Em7 · Bm · A6 · A4"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "D7 · G · D/F# · Em7"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "A · G/B · A/C#"
+      },
+      {
+        "label": "Verse",
+        "chords": "D · D7+ · D7 · G · D/F# · Em7 · A · G/B · A/C# · D4 · Bm · A6 · A4"
+      },
+      {
+        "label": "Strumentale",
+        "chords": "D7+ · D7 · G · D/F# · Em7"
+      },
+      {
+        "label": "Verse",
+        "chords": "A4 · A · D"
+      }
+    ],
+    "lyrics": [
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "D D7+ D7 G D/F# Em7"
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "A G/B A/C# D4 D A"
+      },
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "[D] Sally cammina per la [D7+] strada senza [D7] nemmeno.."
+          },
+          {
+            "text": "guardare per [G] terra [D/F#]"
+          },
+          {
+            "text": "[Em7] [A] Sally è una donna che non ha più [G/B] voglia.."
+          },
+          {
+            "text": "[A/C#] di fare la [D4] [D] guerra"
+          },
+          {
+            "text": "[A/C#] [Bm] Sally ha patito [A6] troppo"
+          },
+          {
+            "text": "Sally ha già [G] visto che cosa.. [A]"
+          },
+          {
+            "text": "[G] ti può crollare [A4] addosso"
+          },
+          {
+            "text": "[A] Sally è già [D4] stata punita"
+          },
+          {
+            "text": "[D] per ogni [D] sua [A/C#] [Bm] distrazione o debolezza"
+          },
+          {
+            "text": "[A6] per ogni candida [G] carezza"
+          },
+          {
+            "text": "[A4] data per non sentire [D] l’amarezza"
+          }
+        ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "D7+ D7 G D/F# Em7"
+      },
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "[A] senti che fuori [G/B] piove"
+          },
+          {
+            "text": "[A/C#] senti che bel [D4] rumore [D]"
+          },
+          {
+            "text": "[A] [D] Sally cammina per la [D7+] strada sicura"
+          },
+          {
+            "text": "[D7] senza pensare a [G] niente [D/F#]"
+          },
+          {
+            "text": "[Em7] [A] ormai guarda la [G/B] gente"
+          },
+          {
+            "text": "[A/C#] con aria [D4] indifferente [D]"
+          },
+          {
+            "text": "[A/C#] [Bm] sono lontani quei momenti"
+          },
+          {
+            "text": "[A6] quando uno [G] sguardo provocava [A] [G] turbamenti"
+          },
+          {
+            "text": "quando la [A4] vita era più facile"
+          },
+          {
+            "text": "[A] e si [D4] potevano mangiare anche le [D] fragole"
+          },
+          {
+            "text": "perché la [D] vita [A/C#] è un [Bm] brivido che vola via"
+          },
+          {
+            "text": "[A6] e tutt’un [G] equilibrio sopra la follia"
+          },
+          {
+            "text": "[A4] sopra la [D] follia"
+          }
+        ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "D7+ D7 G D/F# Em7"
+      },
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "[A] senti che fuori [G/B] piove"
+          },
+          {
+            "text": "[A/C#] senti che bel [D4] rumore [D]"
+          },
+          {
+            "text": "[A] [D] Ma forse Sally è proprio [D7+] questo il senso"
+          },
+          {
+            "text": "il [D7] senso del tuo [G] vagare [D/F#]"
+          },
+          {
+            "text": "[Em7] [A] forse davvero ci si deve [G/B] sentire"
+          },
+          {
+            "text": "[A/C#] alla fine un po’ [D4] male [D]"
+          },
+          {
+            "text": "[A/C#] [Bm] forse alla fine di questa triste [A6] storia"
+          },
+          {
+            "text": "qualcuno [G] troverà il coraggio [A]"
+          },
+          {
+            "text": "[G] per [A4] affrontare i sensi di colpa"
+          },
+          {
+            "text": "[A] e [D4] cancellarmi da questo [D] viaggio"
+          },
+          {
+            "text": "per vivere [D] [A/C#] davvero [Bm] ogni momento"
+          },
+          {
+            "text": "[A6] con ogni suo [G] turbamento"
+          },
+          {
+            "text": "[A4] e come se fosse [D] [D7+] l’ultimo"
+          }
+        ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "D7 G D/F# Em7"
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "A G/B A/C#"
+      },
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "[D] Sally cammina per la [D7+] strada leggera"
+          },
+          {
+            "text": "[D7] ormai è [G] sera [D/F#]"
+          },
+          {
+            "text": "[Em7] [A] si accendono le luci dei [G/B] lampioni"
+          },
+          {
+            "text": "[A/C#] tutta la [D4] gente corre a casa davanti alle [D] [A/C#] televisioni"
+          },
+          {
+            "text": "[Bm] ed un pensiero le passa per la [A6] testa"
+          },
+          {
+            "text": "forse la [G] vita non è stata tutta [A] persa"
+          },
+          {
+            "text": "[G] forse [A4] qualcosa s’è salvato"
+          },
+          {
+            "text": "[A] forse [D4] davvero non è stato poi tutto [D] sbagliato"
+          },
+          {
+            "text": "forse era [A/C#] giusto [Bm] così.. [A6]"
+          },
+          {
+            "text": "[G] [A] forse ma, forse ma [D] si"
+          }
+        ]
+      },
+      {
+        "section": "Strumentale",
+        "instrumental": true,
+        "lines": [],
+        "chords": "D7+ D7 G D/F# Em7"
+      },
+      {
+        "section": "Verse",
+        "lines": [
+          {
+            "text": "[A4] cosa vuoi che ti dica [A] io"
+          },
+          {
+            "text": "senti che bel [D] rumore"
+          }
+        ]
+      }
+    ]
   }
 ];
 
